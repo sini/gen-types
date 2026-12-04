@@ -900,48 +900,44 @@ let
     # otherwise. This library CARRIES it and interprets none of it: it is a component of the type's
     # identity like the predicate (sealed, or compared where registered; an absent one is the inert
     # `null`, so a type with a merge never shares a mark with one without), and the merge engine above
-    # reads it as the type's fold (gen-merge's import boundary, as it reads `mkOptionType`'s). The
-    # positional form is refused by name, naming this one.
+    # reads it as the type's fold (gen-merge's import boundary, as it reads `mkOptionType`'s).
     typedef =
       args:
-      if isString args then
-        throw "gen-types: typedef: the positional form `typedef \"${args}\" <predicate>` is retired; the options come first: `typedef { } \"${args}\" <predicate>`, or `typedef { merge = loc: defs: <value>; } \"${args}\" <predicate>`"
-      else
-        # the options are checked by name first, then bound as FORMALS, which bind the caller's own
-        # `merge` slot: one binding declared twice keeps one slot and its seal compares equal
-        # (`componentsPreimage`), where a select (`args.merge`) is a fresh thunk per construction. An
-        # explicit `merge = null` is the absent, inert component; the binders reuse names the library
-        # already interns, since a new identifier is load-time symbol bytes
-        seq (prelude.checkOptions "gen-types: typedef" [ "merge" ] args) (
-          {
-            merge ? null,
-          }:
-          name0: pred:
-          let
-            name = callerName "typedef" name0;
-          in
-          seq name (
-            seq (predicateDoor "typedef" name "predicate" pred) (
-              seq (if merge != null then predicateDoor "typedef" name "merge" merge else null) (
-                let
-                  t =
-                    mkCompositeSealed "typedef" [ ]
-                      (_: {
-                        inherit name;
-                        pred = algebra.sealedMarker;
-                        merge = if merge != null then algebra.sealedMarker else null;
-                      })
-                      ([ (sealedArg [ "pred" ] pred) ] ++ optional (merge != null) (sealedArg [ "merge" ] merge))
-                      name
-                      (v: if pred v then null else typeError name v);
-                in
-                # a stated `merge` rides inside a re-completion, so the stamp covers it as `refined`'s
-                # fields; a typedef stating none pays nothing
-                if merge != null then completedType (t // { inherit merge; }) else t
-              )
+      # the options are checked by name first, then bound as FORMALS, which bind the caller's own
+      # `merge` slot: one binding declared twice keeps one slot and its seal compares equal
+      # (`componentsPreimage`), where a select (`args.merge`) is a fresh thunk per construction. An
+      # explicit `merge = null` is the absent, inert component; the binders reuse names the library
+      # already interns, since a new identifier is load-time symbol bytes
+      seq (prelude.checkOptions "gen-types: typedef" [ "merge" ] args) (
+        {
+          merge ? null,
+        }:
+        name0: pred:
+        let
+          name = callerName "typedef" name0;
+        in
+        seq name (
+          seq (predicateDoor "typedef" name "predicate" pred) (
+            seq (if merge != null then predicateDoor "typedef" name "merge" merge else null) (
+              let
+                t =
+                  mkCompositeSealed "typedef" [ ]
+                    (_: {
+                      inherit name;
+                      pred = algebra.sealedMarker;
+                      merge = if merge != null then algebra.sealedMarker else null;
+                    })
+                    ([ (sealedArg [ "pred" ] pred) ] ++ optional (merge != null) (sealedArg [ "merge" ] merge))
+                    name
+                    (v: if pred v then null else typeError name v);
+              in
+              # a stated `merge` rides inside a re-completion, so the stamp covers it as `refined`'s
+              # fields; a typedef stating none pays nothing
+              if merge != null then completedType (t // { inherit merge; }) else t
             )
           )
-        ) args;
+        )
+      ) args;
 
     # ── primitives (builtins.is* wrappers; `function`, `path`, `pathLike`: the nixpkgs predicates) ──
     # These take `prim` rather than the public `typedef`: their predicates are this library's, so

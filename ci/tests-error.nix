@@ -202,13 +202,15 @@ in
   };
 
   # `typedef`'s options come first and are closed (den-hoag-6orb8 U3-m3, U3-m5, totality): the
-  # positional form names the options-first one, an unknown option names the door and `merge`, and a
-  # `merge` that is no function is refused where the type is built
-  flake.testsError.types-typedef-merge.test-the-positional-form-names-the-options-first-form = {
+  # name in the options' place is refused by the closed-options door like any other non-set, with no
+  # message of its own; an unknown option names the door and `merge`, and a `merge` that is no
+  # function is refused where the type is built
+  flake.testsError.types-typedef-merge.test-a-name-in-the-options-place-is-refused-as-a-non-set = {
     expr = t.typedef "tally" builtins.isInt;
     expectedError = {
       type = "ThrownError";
-      msg = "^gen-types: typedef: the positional form `typedef \"tally\" <predicate>` is retired; the options come first: `typedef \\{ \\} \"tally\" <predicate>`, or `typedef \\{ merge = loc: defs: <value>; \\} \"tally\" <predicate>`$";
+      msg =
+        "^" + prelude.escapeRegex (refusals.optionsNotASet "gen-types: typedef" [ "merge" ] "tally") + "$";
     };
   };
   flake.testsError.types-typedef-merge.test-an-unknown-option-names-typedef-and-merge = {
