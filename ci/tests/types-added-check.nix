@@ -105,8 +105,6 @@ in
     expr = builtins.attrNames t;
     expected = [
       "any"
-      "attrs"
-      "attrsOf"
       "bool"
       "checkedAttrs"
       "checkedAttrsOf"
@@ -125,7 +123,6 @@ in
       "int"
       "intersection"
       "list"
-      "listOf"
       "mkIdentity"
       "mkValidator"
       "never"

@@ -1,13 +1,11 @@
-# The grammar's L1 renames here (den-hoag-7gp66 O4, R10 rule 3): `listOf`/`attrsOf`/`option` are
-# `checkedListOf`/`checkedAttrsOf`/`checkedOption`, and the nullary `attrs` is `checkedAttrs`
-# (den-hoag-y9vzt). `option` is no published name at all (den-hoag-ufv7b: gen-merge holds none
-# either, so no tombstone is owed). The other old names refuse catchably (the message is pinned by the generated
-# `root-surface-retired.*` cells), and each successor is the same construction: it accepts and
-# refuses what the old name did, and mints under the same constructor.
+# The grammar's L1 renames here (den-hoag-7gp66 O4, R10 rule 3): the checked composites are
+# `checkedListOf`/`checkedAttrsOf`/`checkedOption`, and the nullary checker is `checkedAttrs`
+# (den-hoag-y9vzt). `listOf`, `attrsOf`, `attrs` and `option` are no published names at all
+# (den-hoag-ufv7b): gen-merge's option types hold the first three, and each successor mints under
+# the constructor its name was built from.
 { genTypes, ... }:
 let
   t = genTypes;
-  refuses = v: !(builtins.tryEval (builtins.typeOf v)).success;
   # agree on one input, differ on a control input
   serves = ty: ok: bad: [
     (ty.verify ok == null)
@@ -15,16 +13,16 @@ let
   ];
 in
 {
-  flake.tests.types-grammar-renames.test-old-names-refuse = {
-    expr = map refuses [
-      t.listOf
-      t.attrsOf
-      t.attrs
+  flake.tests.types-grammar-renames.test-old-names-are-no-names = {
+    expr = map (n: t ? ${n}) [
+      "listOf"
+      "attrsOf"
+      "attrs"
     ];
     expected = [
-      true
-      true
-      true
+      false
+      false
+      false
     ];
   };
 
