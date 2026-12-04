@@ -98,7 +98,7 @@ read by other libraries off plain data; `__mint`'s contract is gen-algebra's, wh
 | `tuple`                            | `[checker] -> checker` (positional, length-exact)                                                                                                                                                                                                         |
 | `optionalAttr`                     | `checker -> checker` (flags a struct member omittable)                                                                                                                                                                                                    |
 | `struct`                           | `name -> { <member> = checker; } -> checker`, starting from the policy set `total = true`, `unknown = true`, `verify = null`; `.override delta` replaces the fields `delta` names, retains the rest, and rebinds `.override` over the new set (chainable) |
-| `listOf` / `attrsOf` / `option`    | tombstones: each throws by name and names its `checked*` successor (gen-merge keeps these names for its option types; grammar R10 rule 3); so does the nullary `attrs` (`checkedAttrs`)                                                                   |
+| `listOf` / `attrsOf`               | tombstones: each throws by name and names its `checked*` successor (gen-merge keeps these names for its option types; grammar R10 rule 3); so does the nullary `attrs` (`checkedAttrs`). `option` is unpublished; its checker is `checkedOption`          |
 
 **Custom constructors** — `lib/checkers.nix`
 

@@ -131,7 +131,6 @@ in
       "never"
       "null"
       "number"
-      "option"
       "optionalAttr"
       "path"
       "pathLike"

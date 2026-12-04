@@ -107,8 +107,9 @@ t.optionalAttr t.int                 # an int; struct treats the key as omittabl
 ```
 
 The checked composites were `listOf`, `attrsOf` and `option`, and `checkedAttrs` was `attrs`.
-Those names are gen-merge's option types, which fold definitions across modules, so here they are
-tombstones that refuse by name and name the successor.
+`listOf`, `attrsOf` and `attrs` are gen-merge's option types, which fold definitions across
+modules, so here they are tombstones that refuse by name and name the successor. `option` is not
+published: gen-merge's nullable option type is `nullOr`, so no name is shared.
 
 A combinator's members must be checkers. A member with no `verify` (a gen-merge merge
 strategy such as `submodule`, which carries `admits` instead) is refused by name and
