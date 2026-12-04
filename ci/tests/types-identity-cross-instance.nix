@@ -22,29 +22,33 @@ let
     in
     r;
   g = mk 1;
+  # An unminted pair that is not provably the same value is refused by name (den-hoag-jv430 Q3 "A").
+  refuses = e: !(builtins.tryEval e).success;
 in
 {
   flake.tests.types-identity.test-compared-regime-decides-across-a-back-edge = {
     expr = {
-      synthetic = t.typeEq g (mk 2);
+      synthetic = refuses (t.typeEq g (mk 2));
       syntheticSelf = t.typeEq g g;
-      port = t.typeEq ft.port u.port;
-      intsBetween = t.typeEq (ft.ints.between 0 1) (u.ints.between 0 1);
-      nonEmptyStr = t.typeEq ft.nonEmptyStr u.nonEmptyStr;
-      listOfPort = t.typeEq (ft.listOf ft.port) (u.listOf u.port);
+      port = refuses (t.typeEq ft.port u.port);
+      intsBetween = refuses (t.typeEq (ft.ints.between 0 1) (u.ints.between 0 1));
+      nonEmptyStr = refuses (t.typeEq ft.nonEmptyStr u.nonEmptyStr);
+      listOfPort = refuses (t.typeEq (ft.listOf ft.port) (u.listOf u.port));
       portSelf = t.typeEq ft.port ft.port;
-      derivedDiffers = t.typeEq (ft.port // { description = "a"; }) (ft.port // { description = "b"; });
+      derivedDiffers = refuses (
+        t.typeEq (ft.port // { description = "a"; }) (ft.port // { description = "b"; })
+      );
       shallowCopy = t.typeEq ft.port (ft.port // { });
     };
     expected = {
-      synthetic = false;
+      synthetic = true;
       syntheticSelf = true;
-      port = false;
-      intsBetween = false;
-      nonEmptyStr = false;
-      listOfPort = false;
+      port = true;
+      intsBetween = true;
+      nonEmptyStr = true;
+      listOfPort = true;
       portSelf = true;
-      derivedDiffers = false;
+      derivedDiffers = true;
       shallowCopy = true;
     };
   };

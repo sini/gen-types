@@ -43,6 +43,8 @@ let
   mintedChecker = mkMinted;
   unmintableChecker = mkUnmintable "refined<str>";
   evaluates = e: (builtins.tryEval e).success;
+  # An unminted pair that is not provably the same value is refused by name (den-hoag-jv430 Q3 "A").
+  refuses = e: !(builtins.tryEval e).success;
 
   # A record carrying no `__mint` at all — a foreign checker, or one built before the
   # producer landed. Nothing this library constructs can be one, so the UNMIGRATED arm
@@ -376,27 +378,28 @@ in
   };
 
   # There is no name arm: a record with neither `__mint` nor `nestedTypes` is compared over
-  # the whole reified record, so two built apart are not equal by name alone. The fixture
-  # keeps that population covered by a cell asserting the removal.
+  # the whole reified record, so two built apart are not equal by name alone; carrying no
+  # `__mint`, the pair is refused by name rather than called different.
   flake.tests.types-identity.test-unmigrated-records-are-not-equal-by-name = {
     expr = {
-      sameName = t.typeEq (unmigratedChecker "foo") (unmigratedChecker "foo");
-      differentName = t.typeEq (unmigratedChecker "foo") (unmigratedChecker "bar");
+      sameName = refuses (t.typeEq (unmigratedChecker "foo") (unmigratedChecker "foo"));
+      differentName = refuses (t.typeEq (unmigratedChecker "foo") (unmigratedChecker "bar"));
       # CONTROL: a stamped checker on one side was never a name match either.
       mixedWithMinted = t.typeEq (unmigratedChecker "int") t.int;
     };
     expected = {
-      sameName = false;
-      differentName = false;
+      sameName = true;
+      differentName = true;
       mixedWithMinted = false;
     };
   };
 
   flake.tests.types-identity.test-conservativeEq-is-typeEq-on-every-regime = {
     expr = {
+      # both sides refuse the unminted pair, so each refusal is read rather than compared
       unmigrated =
-        t.conservativeEq (unmigratedChecker "foo") (unmigratedChecker "foo")
-        == t.typeEq (unmigratedChecker "foo") (unmigratedChecker "foo");
+        refuses (t.conservativeEq (unmigratedChecker "foo") (unmigratedChecker "foo"))
+        && refuses (t.typeEq (unmigratedChecker "foo") (unmigratedChecker "foo"));
       minted =
         t.conservativeEq (mintedChecker "a" "type:dddd") (mintedChecker "b" "type:dddd")
         == t.typeEq (mintedChecker "a" "type:dddd") (mintedChecker "b" "type:dddd");
@@ -419,7 +422,7 @@ in
   # and the enum row below read `true`. GREEN is what these cells now pin.
   flake.tests.types-identity.test-foreign-listOf-discriminates-structurally = {
     expr = {
-      differentElem = t.typeEq (ft.listOf ft.str) (ft.listOf ft.int);
+      differentElem = refuses (t.typeEq (ft.listOf ft.str) (ft.listOf ft.int));
       # POSITIVE CONTROL: not "always false" — one listOf<str> binding equals itself. Separately
       # built twins are compared as records and unequal (`den-hoag-hc755`); no cell pins that.
       sharedBinding =
@@ -429,7 +432,7 @@ in
         t.typeEq x x;
     };
     expected = {
-      differentElem = false;
+      differentElem = true;
       sharedBinding = true;
     };
   };
@@ -444,17 +447,18 @@ in
   # content outside `.name`/`.nestedTypes`) as a refusal/discrimination control. Two
   # differently-valued enums must not mint identically — discriminate or refuse by name, either is
   # acceptable; silently minting the same identity is the defect this row exists to catch.
+  # Carrying no `__mint`, the pair is refused by name (den-hoag-jv430 Q3 "A").
   flake.tests.types-identity.test-foreign-enum-does-not-silently-unify = {
-    expr = t.typeEq (ft.enum [ "a" ]) (ft.enum [ "b" ]);
-    expected = false;
+    expr = refuses (t.typeEq (ft.enum [ "a" ]) (ft.enum [ "b" ]));
+    expected = true;
   };
 
   # `pathWith`'s three callers (`path`, `pathInStore`, `externalPath`) all share the hardcoded name
   # `"path"` while differing in accept/reject behaviour, so any mint over the name reproduces the
   # defect. This pins the pair apart so a later name-keyed foreign mint cannot regress it silently.
   flake.tests.types-identity.test-foreign-path-family-not-falsely-unified = {
-    expr = t.typeEq ft.path ft.pathInStore;
-    expected = false;
+    expr = refuses (t.typeEq ft.path ft.pathInStore);
+    expected = true;
   };
 
   # ★ den-hoag-6orb8 A1: A TYPE RECORD CARRIES NO `__id` FIELD, so `deepSeq` of every shipped

@@ -488,14 +488,15 @@ in
     # `==` over a literal two-slot shape (false on Nix and Determinate, `true` on Lix), so it reds on
     # any evaluator whose site stops answering as its `==` does. Each partner is the verdict a closure
     # at the site would move, `true` ×3.
-    # s3: the compared arm, `comparisonSubject a == comparisonSubject b`, over a foreign record
-    # rebuilt by a `mapAttrs` copy (each closure field a fresh slot)
+    # s3: the unminted arm over a foreign record rebuilt by a `mapAttrs` copy (each closure field a
+    # fresh slot): the same value where the evaluator's `==` proves it (Lix), refused by name where
+    # it does not (Nix, Determinate; den-hoag-jv430 Q3 "A"). The split is den-hoag-optnz (a)'s.
     test-a-rebuilt-foreign-listOf-answers-as-the-evaluator-s-own-identity = {
-      expr = teq foreignList (rebuild foreignList) == twoSlots;
+      expr = teq foreignList (rebuild foreignList) == asRefusal twoSlots;
       expected = true;
     };
     test-a-rebuilt-foreign-enum-answers-as-the-evaluator-s-own-identity = {
-      expr = teq foreignEnum (rebuild foreignEnum) == twoSlots;
+      expr = teq foreignEnum (rebuild foreignEnum) == asRefusal twoSlots;
       expected = true;
     };
     test-a-foreign-type-is-itself = {

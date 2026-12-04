@@ -387,7 +387,9 @@ let
   #      data — `t.port // { foo = t.port; }` against `t.port // { foo = u.port; }`, or a
   #      `functor` grafted from each instance. Sharing every closure slot means sharing the
   #      construction, and a plain `//`-derivation shares its back-edges too and terminates, so
-  #      only a hand graft of cross-instance data reaches this. Foreign COMPOSITES reach it too
+  #      only a hand graft of cross-instance data reaches this. Transport does not: gen-merge's
+  #      `anything` carries an option-type record whole, so a transported record is the original.
+  #      Foreign COMPOSITES reach it too
   #      since `identityOf` stopped minting them: `let x = listOf str; in x // { foo = t.port; }`
   #      against `x // { foo = u.port; }` aborts depending on interning order, where the mint
   #      used to answer.

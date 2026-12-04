@@ -40,6 +40,8 @@ let
   sA = self (v: v < 10);
   sB = self (v: v > 100);
   x = ft.listOf ft.str;
+  # An unminted pair that is not provably the same value is refused by name (den-hoag-jv430 Q3 "A").
+  refuses = e: !(builtins.tryEval e).success;
 in
 {
   flake.tests.types-identity.test-foreign-record-is-compared-never-minted-by-name = {
@@ -53,13 +55,13 @@ in
         (x.check [ ])
       ];
       defects = {
-        installedVsStock = t.typeEq pt.int ft.int;
-        installedPair = t.typeEq pt.int qt.int;
-        installedInListOf = t.typeEq (pt.listOf pt.int) (ft.listOf ft.int);
-        selfReflexivePair = t.typeEq sA sB;
-        selfReflexiveVsStock = t.typeEq sA ft.int;
-        compositeAddCheck = t.typeEq (ft.addCheck x (xs: xs != [ ])) x;
-        nonEmptyListOf = t.typeEq (ft.nonEmptyListOf ft.str) x;
+        installedVsStock = refuses (t.typeEq pt.int ft.int);
+        installedPair = refuses (t.typeEq pt.int qt.int);
+        installedInListOf = refuses (t.typeEq (pt.listOf pt.int) (ft.listOf ft.int));
+        selfReflexivePair = refuses (t.typeEq sA sB);
+        selfReflexiveVsStock = refuses (t.typeEq sA ft.int);
+        compositeAddCheck = refuses (t.typeEq (ft.addCheck x (xs: xs != [ ])) x);
+        nonEmptyListOf = refuses (t.typeEq (ft.nonEmptyListOf ft.str) x);
       };
       controls = {
         stockSelf = t.typeEq ft.int ft.int;
@@ -67,7 +69,7 @@ in
         sharedSelfReflexive = t.typeEq sA sA;
         sharedComposite = t.typeEq x x;
         shallowCopy = t.typeEq ft.port (ft.port // { });
-        differentElem = t.typeEq (ft.listOf ft.str) (ft.listOf ft.int);
+        differentElem = refuses (t.typeEq (ft.listOf ft.str) (ft.listOf ft.int));
       };
     };
     expected = {
@@ -80,13 +82,13 @@ in
         true
       ];
       defects = {
-        installedVsStock = false;
-        installedPair = false;
-        installedInListOf = false;
-        selfReflexivePair = false;
-        selfReflexiveVsStock = false;
-        compositeAddCheck = false;
-        nonEmptyListOf = false;
+        installedVsStock = true;
+        installedPair = true;
+        installedInListOf = true;
+        selfReflexivePair = true;
+        selfReflexiveVsStock = true;
+        compositeAddCheck = true;
+        nonEmptyListOf = true;
       };
       controls = {
         stockSelf = true;
@@ -94,7 +96,7 @@ in
         sharedSelfReflexive = true;
         sharedComposite = true;
         shallowCopy = true;
-        differentElem = false;
+        differentElem = true;
       };
     };
   };

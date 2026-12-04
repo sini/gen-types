@@ -11,6 +11,8 @@ let
   q = s: s != "b";
   a = ft.addCheck ft.str p;
   b = ft.addCheck ft.str q;
+  # An unminted pair that is not provably the same value is refused by name (den-hoag-jv430 Q3 "A").
+  refuses = e: !(builtins.tryEval e).success;
 in
 {
   flake.tests.types-identity.test-foreign-addCheck-registry-leaf-does-not-silently-unify = {
@@ -19,10 +21,10 @@ in
         (a.check "a")
         (b.check "a")
       ];
-      pair = t.typeEq a b;
-      againstLeaf = t.typeEq a ft.str;
-      inComposite = t.typeEq (ft.listOf a) (ft.listOf b);
-      rawOverride = t.typeEq (ft.str // { check = s: s == "x"; }) ft.str;
+      pair = refuses (t.typeEq a b);
+      againstLeaf = refuses (t.typeEq a ft.str);
+      inComposite = refuses (t.typeEq (ft.listOf a) (ft.listOf b));
+      rawOverride = refuses (t.typeEq (ft.str // { check = s: s == "x"; }) ft.str);
       sameBinding = t.typeEq a a;
       leafUnchanged = t.typeEq ft.str ft.str;
       sharedListOf =
@@ -36,10 +38,10 @@ in
         false
         true
       ];
-      pair = false;
-      againstLeaf = false;
-      inComposite = false;
-      rawOverride = false;
+      pair = true;
+      againstLeaf = true;
+      inComposite = true;
+      rawOverride = true;
       sameBinding = true;
       leafUnchanged = true;
       sharedListOf = true;
