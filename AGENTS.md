@@ -43,7 +43,8 @@ Entry: `inputs.gen-types.lib` (flake, `flake.nix:16`). Root `default.nix` is a *
 
 **`__` and `_` keys crossing the boundary** (R12 stated contracts; the census that reads these lines takes the
 first line of each). The checker record is this library's handoff contract, so its `__` fields are
-read by other libraries off plain data; `__mint`'s contract is gen-algebra's, which authors the sum.
+read by other libraries off plain data; the contracts of `__mint`, `__sealed` and `__witness` are
+gen-algebra's, which authors the sum and the one comparison that reads them.
 
 - `__name` — writer `mkCompositeSealed` (`lib/checkers.nix`, under `mkChecker` and `mkComposite`), reader the composite checkers (same file); carried by gen-merge (`lib/interface.nix`, `deriveClasses.behaviour` and `doorUnread`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`) and gen (`ci/surface-paths.nix`):
   the base name with polymorphic metadata stripped (`"listOf"`).
@@ -52,12 +53,12 @@ read by other libraries off plain data; `__mint`'s contract is gen-algebra's, wh
   through, never its `name`.
 - `__okAt` — writer `mkIdentity` (`lib/checkers.nix`, on a composite), reader `cellOf` (same file); also written by gen-schema on a kind value (`lib/entry-type.nix`, `kindOkAt`, built with `identityGuard`), which strips it from a refined base (`lib/refined.nix`, `refined`); copied through by gen-merge (`lib/types.nix`, `lib/interface.nix`, listed in `deriveClasses.identity`):
   on a composite only, the step-indexed guard over its members that bounds a cyclic type's mint.
-- `__sealed` — writer `mkIdentity` (`lib/checkers.nix`), also written by gen-schema (`lib/refined.nix`) through it; read by `typeEq` (`lib/default.nix`), gen-algebra `componentsPreimage` (propagation) and gen-merge (`lib/default.nix`, `completeParametric`):
+- `__sealed`: its contract line is gen-algebra's. Here it is written by `mkIdentity` (`lib/checkers.nix`), which gen-schema's `refined` calls (`lib/refined.nix`), and read by `typeEq`, `idOf` and `payloadOf` (`lib/default.nix`):
   the map from each SEALED component's path to its comparison subject (a lambda in its slot, a
   registered construction's declared subject, a sealed member's record, a minted member's own
   `__sealed`), `{ }` where the mark is a total identity. The mark is blind to it, so it is never a key
   alone: `typeEq` decides over both.
-- `__witness` — writer `completedType` (`lib/checkers.nix`), its value published as `typeWitness` (`lib/default.nix`); also written by gen-merge at its ties; read by gen-algebra `conservativeEq`:
+- `__witness`: its contract line is gen-algebra's. Here it is written by `completedType` (`lib/checkers.nix`), its value published as `typeWitness` (`lib/default.nix`), and read back by `rewritesMark` (`lib/checkers.nix`) for the stamp re-check:
   the witness declaration beside `__typeSelf`: `completion = "__typeSelf"` names the completion stamp,
   and `checks = { check = "_checkWitness"; }` names the check-witness protocol's pair. A `//` copy keeps
   it with the mark, and the reader refuses the copy by name; a record whose `check` no longer holds its
