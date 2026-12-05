@@ -41,16 +41,16 @@ Entry: `inputs.gen-types.lib` (flake, `flake.nix:16`). Root `default.nix` is a *
 | `override`      | present on `struct` results ONLY (`lib/checkers.nix`, binding `build`)                                                                                                                                                                                                                                |
 | `__refinements` | present on `refined` results ONLY (`lib/refined.nix`, binding `refined` — the trailing `// { __refinements = refs; }`)                                                                                                                                                                                |
 
-**`__` keys crossing the boundary** (R12 stated contracts; the census that reads these lines takes the
+**`__` and `_` keys crossing the boundary** (R12 stated contracts; the census that reads these lines takes the
 first line of each). The checker record is this library's handoff contract, so its `__` fields are
 read by other libraries off plain data; `__mint`'s contract is gen-algebra's, which authors the sum.
 
-- `__name` — writer `mkChecker` (`lib/checkers.nix`), reader the composite checkers (same file); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`):
+- `__name` — writer `mkCompositeSealed` (`lib/checkers.nix`, under `mkChecker` and `mkComposite`), reader the composite checkers (same file); carried by gen-merge (`lib/interface.nix`, `deriveClasses.behaviour` and `doorUnread`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`) and gen (`ci/surface-paths.nix`):
   the base name with polymorphic metadata stripped (`"listOf"`).
-- `__nameWithin` — writer `mkChecker` (`lib/checkers.nix`), reader the composite checkers (same file); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`):
+- `__nameWithin` — writer `mkCompositeSealed` (`lib/checkers.nix`, under `mkChecker` and `mkComposite`), reader the composite checkers (same file); carried by gen-merge (`lib/interface.nix`, `deriveClasses.behaviour` and `doorUnread`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`) and gen (`ci/surface-paths.nix`):
   `budget -> string`, the name rendered within that many bytes; what a combinator renders a member
   through, never its `name`.
-- `__okAt` — writer the composite checkers (`lib/checkers.nix`), reader `cellOf` (same file); also written by gen-schema (`lib/refined.nix`):
+- `__okAt` — writer `mkIdentity` (`lib/checkers.nix`, on a composite), reader `cellOf` (same file); also written by gen-schema on a kind value (`lib/entry-type.nix`, `kindOkAt`, built with `identityGuard`), which strips it from a refined base (`lib/refined.nix`, `refined`); copied through by gen-merge (`lib/types.nix`, `lib/interface.nix`, listed in `deriveClasses.identity`):
   on a composite only, the step-indexed guard over its members that bounds a cyclic type's mint.
 - `__sealed` — writer `mkIdentity` (`lib/checkers.nix`), also written by gen-schema (`lib/refined.nix`) through it; read by `typeEq` (`lib/default.nix`), gen-algebra `componentsPreimage` (propagation) and gen-merge (`lib/default.nix`, `completeParametric`):
   the map from each SEALED component's path to its comparison subject (a lambda in its slot, a
@@ -62,7 +62,7 @@ read by other libraries off plain data; `__mint`'s contract is gen-algebra's, wh
   and `checks = { check = "_checkWitness"; }` names the check-witness protocol's pair. A `//` copy keeps
   it with the mark, and the reader refuses the copy by name; a record whose `check` no longer holds its
   witness is compared.
-- `__payload` — writer `mkComposite` (`lib/checkers.nix`), reader `payloadOf` (`lib/default.nix`); read through it by gen-merge (`lib/default.nix`, `completeParametric`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`):
+- `__payload` — writer `mkIdentity` (`lib/checkers.nix`), reader `payloadOf` (`lib/default.nix`); read through it by gen-merge (`lib/default.nix`, `completeParametric`), which copies it through (`lib/types.nix`, `lib/interface.nix`, listed in `deriveClasses.identity`); stripped, never interpreted, by gen-schema (`lib/refined.nix`, `refined`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`) and gen (`ci/surface-paths.nix`):
   the mint's own preimage `{ ctor; args; }`, retained READ-ONLY and NON-IDENTITY-BEARING (owner ruling on
   `den-hoag-parametric-merge-unlock-6wb87`, 2026-08-27): identity stays with `__mint.minted`, and it is
   never a key. Total and tagged like `__mint` (`minted` | `unmintable`, the sealed arm carrying `ctor`
@@ -70,6 +70,18 @@ read by other libraries off plain data; `__mint`'s contract is gen-algebra's, wh
   arms under different key names. `payloadOf` certifies it by re-minting through the one authority
   (one `hashIdentity` per read; a fold over N declarations pays 2(N−1)), so a `//`-derived record's
   stale payload is refused, never answered.
+- `__typeSelf` — writer `completedType` (`lib/checkers.nix`), reader `stampOk` and `stampHolds` (same file); co-written by gen-merge, whose protocol boundary re-ties it on every record it completes (`lib/types.nix`, `lib/interface.nix`), and read there (`lib/default.nix`, `lib/modules.nix`, `lib/types.nix`); stripped by gen-schema (`lib/refined.nix`, `refined`); pinned by gen (`ci/surface-paths.nix`):
+  the completion stamp, a function returning the record its constructor completed. A `//` copy keeps
+  the function, so the copy's stamp still names the original and `stampOk` refuses it by comparison.
+  `typeWitness.completion` names it.
+- `_checkWitness` — writer `witnessedCheck` (`lib/checkers.nix`), reader `rewritesCheck` and `rewritesMark` (same file); co-written by gen-merge (`lib/default.nix`, `lib/interface.nix`) and read there (`lib/interface.nix`, `lib/modules.nix`, `lib/types.nix`); read by gen-schema (`lib/refined.nix`, the rewritten-check test on `refined`'s base):
+  the check witness, the same value a producer publishes as `check`. A record whose `check` no longer
+  holds it carries a check its identity does not state. `typeWitness.checks.check` names it.
+- `_fn` — writer `witnessRecord` (`lib/checkers.nix`), reader `checkApplies` (same file); read by gen-merge (`lib/interface.nix`, `direct`, which unwraps a witnessed check to its domain function):
+  the domain function inside the witnessed check's functor record `{ __functor; _fn; }`.
+- `__stampReads` — writer gen-merge `stampReads` at its ties (`lib/interface.nix`), reader `stampHolds` (`lib/checkers.nix`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`, `ci/tests/stamp-domain.nix`):
+  inbound: the fields a completion's mark is a claim about. `stampHolds` compares a record with its
+  completion at those fields only, and at every field of both where the completion states none.
 
 **Primitives** — `lib/checkers.nix`. Each is a `checker` value, not a function.
 
@@ -148,7 +160,7 @@ read by other libraries off plain data; `__mint`'s contract is gen-algebra's, wh
 | `witnessRecord`  | `(v -> bool) -> check`: the one functor record `witnessedCheck` publishes twice, for a producer that publishes it under both fields itself (arm (c)); `witnessedCheck`'s output is the layout that producer is held to                         |
 | `rewritesCheck`  | `any -> bool`: `true` exactly where a record's `check` is no longer its `_checkWitness` (a nixpkgs `addCheck` or `// { check = …; }` over a witnessed record). Total over records whose `check` reaches WHNF                                   |
 
-`_checkWitness` and `_fn` are this protocol's fields; `_fn` is never spelled outside `lib/checkers.nix`, and `_checkWitness` only by a producer publishing `witnessRecord`'s record. Where `rewritesCheck` holds, `verifiersOf`, `struct`'s member read, `idOf`, `identityOf` and `payloadOf` read the record as carrying a check its identity does not state: the combinator carries the check, the composite stays minted with the member in `__sealed`, and `idOf` and `payloadOf` refuse it. Residue R1: a bare gen-types checker carries no witness, so a hand `// { check = …; }` over one is not detected.
+`_checkWitness` and `_fn` are this protocol's fields (their contract lines are above); `_fn` is spelled outside `lib/checkers.nix` only by gen-merge's unwrapping read, and `_checkWitness` only by a producer publishing `witnessRecord`'s record and by the readers its line names. Where `rewritesCheck` holds, `verifiersOf`, `struct`'s member read, `idOf`, `identityOf` and `payloadOf` read the record as carrying a check its identity does not state: the combinator carries the check, the composite stays minted with the member in `__sealed`, and `idOf` and `payloadOf` refuse it. Residue R1: a bare gen-types checker carries no witness, so a hand `// { check = …; }` over one is not detected.
 
 ## Entry points by task
 
