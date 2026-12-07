@@ -94,8 +94,12 @@ let
   # nothing below transcribes that rule. So this application is hermetic by CONSTRUCTION. Nothing
   # else is supplied: every dependency formal is left at its default, which is the point — the
   # defaults are the subject.
+  # ★★ THE ROOT CHECKS ITS ARGUMENTS WITH ITS OWN `prelude` (`prelude.checkOptions`, unconditionally),
+  # so the seam cannot leave prelude's path as a bare list: `dep` answers a real prelude for
+  # prelude's own path, carrying that path as `__segs`, and every other path stays the path itself.
+  preludeSegs = [ "gen-prelude" ];
   pathArgs = {
-    dep = segs: segs;
+    dep = segs: if segs == preludeSegs then prelude // { __segs = segs; } else segs;
     wire = args: args;
   };
   seam = import ../.. pathArgs;
@@ -253,8 +257,28 @@ let
   };
   refusesFetch =
     locked: !(builtins.tryEval (builtins.deepSeq (seam.fetch.locked locked) true)).success;
+  # An unknown root argument, with nothing the root may fetch. The argument set is bound, not
+  # written at the application, so `…-never-applied-to-a-literal` holds for this file too.
+  plantedArgs = {
+    inherit prelude;
+    src = _: throw "entry rootPlanted: a dependency was resolved before the check";
+    bogus = 1;
+  };
+  rootPlanted = import ../.. plantedArgs;
 in
 {
+  # The seam still reads prelude's path from the formal-to-path map, through the injected `__segs`.
+  flake.tests.entry.test-the-seam-still-reads-preludes-path = {
+    expr = seam.deps.prelude.__segs;
+    expected = preludeSegs;
+  };
+
+  # An unknown argument at the root is refused catchably.
+  flake.tests.entry.test-an-unknown-root-argument-is-caught = {
+    expr = !(builtins.tryEval (builtins.deepSeq rootPlanted true)).success;
+    expected = true;
+  };
+
   # ★ The assertion is over the APPLIED surfaces, not over the entries themselves: both are
   # functions of their injected substrate, and two Nix lambdas are never equal — so
   # `entry == entry` would read `false` on a correct library and could not distinguish drift from
@@ -479,7 +503,7 @@ in
   # repository — the shim's declared path is the only statement of intent, so there is no independent
   # `expected` to compare a resolved node against. Recorded open rather than repaired.
   flake.tests.entry.test-every-wired-dependency-defaults-to-its-own-node = {
-    expr = builtins.mapAttrs (_: repoOf lock) paths;
+    expr = builtins.mapAttrs (_: p: repoOf lock (p.__segs or p)) paths;
     expected = builtins.mapAttrs (formal: _: "gen-" + formal) paths;
   };
 
@@ -590,12 +614,15 @@ in
       bag = builtins.listToAttrs (
         map (formal: {
           name = "gen-" + formal;
-          value = overrides.${formal};
+          value =
+            if formal == "prelude" then prelude // { __marker = overrides.prelude; } else overrides.${formal};
         }) (builtins.attrNames paths)
       );
     in
     {
-      expr = (import ../.. (pathArgs // { inputs = bag; })).deps;
+      expr =
+        builtins.mapAttrs (_: v: v.__marker or v)
+          (import ../.. (pathArgs // { inputs = bag; })).deps;
       expected = overrides;
     };
 
