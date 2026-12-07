@@ -95,7 +95,7 @@ in
     ];
   };
   # `function` is the bool form under a union: a functor whose walk exhausts gen-prelude's bound is
-  # refused by `function` alone and served by the `checkedAttrs` member, as at b5qdr
+  # refused by `function` alone and served by the `checkedAttrs` member
   flake.tests.types-function.test-union-serves-an-exhausted-functor-by-its-other-member = {
     expr = map (v: fnOrAttrs.verify v) [
       self
