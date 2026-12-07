@@ -315,7 +315,7 @@ in
   # ★ A bare `.../lib` with NO argument set is EXCLUDED, and the exclusion is a claim about the FAR SIDE
   # AT ITS PIN rather than about this file: it holds only while the target's `lib` is a value. All
   # nineteen such sites in this domain reach gen-prelude / gen-identity / gen-algebra, each measured
-  # `"set"` 2026-08-29. It is NOT a property of the spelling — `den-hoag-jhsb` measured
+  # `"set"` 2026-08-29. It is NOT a property of the spelling — a measurement found
   # `select ? import "${fetch "gen-select"}/lib"` in gen-pipe yielding a LAMBDA (gen-select's `lib` takes
   # `{ algebra }`), a silent member this predicate does not count — and this cell cannot observe its own
   # premise going false. See §4.4.
@@ -348,7 +348,7 @@ in
     };
 
   # ★★ THE DETECTOR IS SHOWN ABLE TO FIRE, IN THE SAME RUN, ON THE SAME PREDICATE — `purity.nix`'s
-  # standing rule and `den-hoag-e421`'s landed remedy. Without it, `count = 0` is equally consistent
+  # standing rule and its landed remedy. Without it, `count = 0` is equally consistent
   # with a needle that cannot match: MEASURED — one character changed in the needle reads
   # `{ count = 0; reaches = [ ]; }` on a file carrying three real members, i.e. byte-identical to this
   # cell's own `expected`. The planted member is REFLOWED, so it also pins the `[[:space:]]*` span.

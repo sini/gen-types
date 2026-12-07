@@ -1,4 +1,4 @@
-# gen-types: `typedef`'s options-first `merge` (den-hoag-6orb8 U3) and G4's rendering. This library
+# gen-types: `typedef`'s options-first `merge` and G4's rendering. This library
 # CARRIES `merge` as a component of the type's identity and interprets none of it (gen-merge folds
 # with it, ci there); the cells read the door, the carried field and the identity. Names are invented
 # (ADR-0035).

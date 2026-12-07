@@ -1,4 +1,4 @@
-# gen-types: the per-component identity of a type with a SEALED component (den-hoag-6orb8 U1). A
+# gen-types: the per-component identity of a type with a SEALED component. A
 # caller's predicate, a registered construction (gen-algebra `mkIntensional`) and a member with no
 # minted identity are sealed components: the type mints over the rest and carries their subjects in
 # `__sealed`, and `typeEq` decides over both. Names are invented (ADR-0035).

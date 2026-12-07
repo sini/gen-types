@@ -13,7 +13,7 @@ let
   #
   # ★ A CHECKER'S FIELDS ARE TOTAL DATA. A consumer that DEMANDS an identity calls `idOf`, a
   # projection over `__mint` and `__sealed`, so no fixture carries a field that refuses when
-  # forced: a comparison IS a consumer, and it reads every field (den-hoag-6orb8 A1).
+  # forced: a comparison IS a consumer, and it reads every field.
   mkMinted = n: digest: {
     name = n;
     __name = n;
@@ -338,7 +338,7 @@ in
 
   # The refusal stays REACHABLE for a consumer that DEMANDS an identity, through `idOf`, and the
   # record carries no field that refuses: the retired `__id` accessor is absent from what the
-  # shipped constructor builds (den-hoag-6orb8 A1; pre-release, no tombstone).
+  # shipped constructor builds (pre-release, no tombstone).
   flake.tests.types-identity.test-unmintable-id-still-refuses-by-name = {
     expr = {
       carriesNoAccessor = !((t.typedef { } "port" (v: v > 0)) ? __id);
@@ -421,7 +421,7 @@ in
     expr = {
       differentElem = t.typeEq (ft.listOf ft.str) (ft.listOf ft.int);
       # POSITIVE CONTROL: not "always false" — one listOf<str> binding equals itself. Separately
-      # built twins are compared as records and unequal (`den-hoag-hc755`); no cell pins that.
+      # built twins are compared as records and unequal; no cell pins that.
       sharedBinding =
         let
           x = ft.listOf ft.str;
@@ -457,7 +457,7 @@ in
     expected = false;
   };
 
-  # ★ den-hoag-6orb8 A1: A TYPE RECORD CARRIES NO `__id` FIELD, so `deepSeq` of every shipped
+  # ★ A TYPE RECORD CARRIES NO `__id` FIELD, so `deepSeq` of every shipped
   # construction is total, the sealed ones included (each threw under `deepSeq` while the field was
   # the refusal). The demand moved to `idOf`, which answers exactly what the cached `__mint` holds.
   # Reds on a producer that carries the retired field again.
@@ -497,7 +497,7 @@ in
       };
     };
 
-  # ★ "idOf NEVER RE-MINTS" (den-hoag-6orb8 A1): a record whose stored mint is not the digest of its
+  # ★ "idOf NEVER RE-MINTS": a record whose stored mint is not the digest of its
   # payload must answer the STORED string, since a re-mint answers the payload's digest instead. It has
   # no `__typeSelf`, so it is a non-copy and reaches the projection. Reds on any guarded re-mint.
   flake.tests.types-identity.test-idOf-answers-the-stored-mint-never-a-re-mint = {

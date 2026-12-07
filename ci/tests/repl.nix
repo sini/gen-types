@@ -1,6 +1,6 @@
 # The repl entry (`ci/repl.nix`, the harness `repl` command's file) loads, and loads exactly the
 # library surface plus `prelude`, `genTypes` and `t`. Nothing else in the suite reaches that file,
-# which is how it came to import `../lib` without the `identity` it requires (den-hoag-s34cm).
+# which is how it came to import `../lib` without the `identity` it requires.
 {
   genTypes,
   prelude,

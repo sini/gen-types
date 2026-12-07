@@ -41,7 +41,7 @@ let
           "is of type `${builtins.typeOf r}`, not a refinement record"
         else if !(r ? check) then
           "has no `check`"
-        # what Nix can apply (gen-prelude `isApplicable`, den-hoag-b6nyh): carrying `__functor` is not
+        # what Nix can apply (gen-prelude `isApplicable`): carrying `__functor` is not
         # it, and `{ __functor = _: 5; }` aborted where a value was first checked
         else if !(prelude.isApplicable r.check) then
           "has a `check` of type `${builtins.typeOf r.check}`${exhausted r.check}, not a function"
@@ -154,7 +154,7 @@ in
         # introspection parity with the old __schema.refinements surface
         __refinements = refs;
         # the documentation renders the contracts beside the base, which the name alone does not
-        # (den-hoag-6orb8 G4): `signed integer (must be positive)`
+        # e.g. `signed integer (must be positive)`
         description = "${
           if builtins.isString (base.description or null) then
             base.description

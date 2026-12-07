@@ -21,8 +21,8 @@
   ...
 }:
 let
-  # gen-prelude's refusal text, composed with this library's own literal door, field and required set
-  # (den-hoag-7jltk): every assertion kept, none of gen-prelude's wording copied.
+  # gen-prelude's refusal text, composed with this library's own literal door, field and required set:
+  # every assertion kept, none of gen-prelude's wording copied.
   inherit (prelude) refusals;
   t = genTypes;
   # a merge strategy's shape: a name and a domain, no `verify` (as in ./tests/types-poly.nix)
@@ -140,7 +140,7 @@ in
   };
 
   # `__sealed` is TOTAL on every producer of a minted type, so `idOf` reads it directly and refuses a
-  # minted record without one by name rather than reading it as `{ }` (den-hoag-6orb8 A1)
+  # minted record without one by name rather than reading it as `{ }`
   flake.testsError.types-identity.test-idOf-refuses-a-mint-without-sealed = {
     expr = t.idOf {
       name = "half";
@@ -171,7 +171,7 @@ in
   };
 
   # the predicate door names itself, the type and the accepted forms, catchably, where a record or an
-  # integer used to abort uncatchably at the first `verify` (den-hoag-6orb8 U1-wf)
+  # integer used to abort uncatchably at the first `verify`
   flake.testsError.types-identity-sealed.test-predicate-door-names-the-accepted-forms = {
     expr = t.typedef { } "tally" 3;
     expectedError = {
@@ -188,7 +188,7 @@ in
   };
 
   # demanding the identity of a composite over a member whose `check` a wrapper rewrote names the
-  # sealed member (den-hoag-ydro3: a rewritten member is a sealed component)
+  # sealed member (a rewritten member is a sealed component)
   flake.testsError.types-added-check.test-idOf-refusal-names-a-rewritten-check = {
     expr =
       let
@@ -201,7 +201,7 @@ in
     };
   };
 
-  # `typedef`'s options come first and are closed (den-hoag-6orb8 U3-m3, U3-m5, totality): the
+  # `typedef`'s options come first and are closed: the
   # name in the options' place is refused by the closed-options door like any other non-set, with no
   # message of its own; an unknown option names the door and `merge`, and a `merge` that is no
   # function is refused where the type is built
@@ -248,7 +248,7 @@ in
 
   # a functor whose `__functor` throws propagates its own error through `function`, so a union
   # with a `function` member throws rather than serving the `attrs` member, as nixpkgs'
-  # `either (functionTo raw) attrs` does (den-hoag-b5qdr)
+  # `either (functionTo raw) attrs` does
   flake.testsError.types-function.test-throwing-functor-propagates-through-union = {
     expr =
       (t.union [
@@ -263,7 +263,7 @@ in
   };
 
   # a functor whose walk exhausts gen-prelude's bound is refused by `function` naming the bound, not
-  # as a set: Nix applies a 33-level chain (den-hoag-b6nyh)
+  # as a set: Nix applies a 33-level chain
   flake.testsError.types-function.test-an-exhausted-functor-is-refused-naming-the-bound = {
     expr =
       let
@@ -278,7 +278,7 @@ in
 
   # a set whose `__toString` throws propagates its own error through `path`, which coerces it to
   # test absoluteness, so a union with a `path` member throws rather than serving the `attrs`
-  # member, as nixpkgs' `either path attrs` does (den-hoag-fyx6m)
+  # member, as nixpkgs' `either path attrs` does
   flake.testsError.types-path.test-throwing-toString-propagates-through-union = {
     expr =
       (t.union [
@@ -294,7 +294,7 @@ in
 
   # A refinement is a `{ check, message }` record; any other shape is refused BY NAME where `refined`
   # takes it, catchably, where it used to abort uncatchably when a value was first checked
-  # (den-hoag-c9cr1, the gen-schema den-hoag-ub19x class). Each refusal names the position and the fault.
+  # (a class gen-schema shares). Each refusal names the position and the fault.
   flake.testsError.types-refined =
     let
       refuses = fault: {
@@ -387,7 +387,7 @@ in
             70000;
         expected = "must be a valid TCP port (1-65535)";
       };
-      # den-hoag-b6nyh: `check` is admitted by what Nix can apply (gen-prelude `isApplicable`); a
+      # `check` is admitted by what Nix can apply (gen-prelude `isApplicable`); a
       # functor Nix cannot apply is refused where `refined` takes it, where `verify` and the
       # two-argument `check` aborted on it before. What Nix applies is served as its lambda.
       test-a-functor-check-returning-a-non-function-is-refused = {
@@ -566,7 +566,7 @@ in
     };
   };
 
-  # ★ A DEPARTED CONSTRUCTION ON EVERY TYPE ROUTE (den-hoag-28dnv). A registered construction carried as a
+  # ★ A DEPARTED CONSTRUCTION ON EVERY TYPE ROUTE. A registered construction carried as a
   # `typedef` predicate, a `refined` check or a member, then copied by `//`, is refused BY NAME at an equal
   # subject, the copy against itself and two self-including extensions included, and is never compared as
   # its reified record (whose `==` walks the back-edge until the evaluator aborts). A copy against another

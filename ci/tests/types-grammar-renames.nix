@@ -1,7 +1,7 @@
-# The grammar's L1 renames here (den-hoag-7gp66 O4, R10 rule 3): the checked composites are
-# `checkedListOf`/`checkedAttrsOf`/`checkedOption`, and the nullary checker is `checkedAttrs`
-# (den-hoag-y9vzt). `listOf`, `attrsOf`, `attrs` and `option` are no published names at all
-# (den-hoag-ufv7b): gen-merge's option types hold the first three, and each successor mints under
+# The grammar's L1 renames here (R10 rule 3): the checked composites are
+# `checkedListOf`/`checkedAttrsOf`/`checkedOption`, and the nullary checker is `checkedAttrs`.
+# `listOf`, `attrsOf`, `attrs` and `option` are no published names at all:
+# gen-merge's option types hold the first three, and each successor mints under
 # the constructor its name was built from.
 { genTypes, ... }:
 let

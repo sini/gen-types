@@ -302,7 +302,7 @@ let
   # a leaf's key set untouched for gen-merge.
   #
   # ★ THE BOUND IS A CONSTANT, NOT A PARAMETER, against gen-graph's "every cap is a maxDepth
-  # PARAMETER" precedent (den-hoag-6ag6, den-hoag-82ib): a regime must be a function of the type
+  # PARAMETER" precedent: a regime must be a function of the type
   # alone, and a caller-supplied depth would let two consumers disagree on whether one type mints.
   # The margin is what buys caller context. 128 levels mint in about 1,400 frames against the
   # evaluator's 10,000, and a refusal costs about 650; gen-identity's own `identityDepth` is a
@@ -360,7 +360,7 @@ let
   # to `typeIdentityDepth + 1` cells of each side. `removeAttrs` preserves the evaluator's cell fast
   # path (a record compared with itself through it stays equal).
   #
-  # ★ CLOSURES FIRST (`den-hoag-6xj95`; ADR-0034's compared limb). The subject is a two-element
+  # ★ CLOSURES FIRST (ADR-0034's compared limb). The subject is a two-element
   # list: `K`, the record's declared closure fields that are present as functions, then the whole
   # record. List `==` decides index 0 before it touches index 1, and `==` on two functions answers
   # without entering either closure, so a pair whose `K` differs is `false` before any of the
@@ -427,7 +427,7 @@ let
         s
       ];
 
-  # ★★ THE PER-COMPONENT IDENTITY OF A TYPE (ADR-0034's per-component clause; den-hoag-6orb8), the
+  # ★★ THE PER-COMPONENT IDENTITY OF A TYPE (ADR-0034's per-component clause), the
   # half every constructor shares and the one a producer outside this library builds through. A
   # type's MARK is minted over its constructor and its argument value, in which each member enters
   # by a TAG: a minted member by its digest, and a SEALED member (one carrying no minted `__mint`, or
@@ -562,8 +562,8 @@ let
           };
 
       # ★ `__payload` IS THE MINT'S OWN PREIMAGE, RETAINED READ-ONLY, AND IT BEARS NO IDENTITY
-      # (owner ruling on den-hoag-parametric-merge-unlock-6wb87, 2026-08-27; design of record
-      # den-ag-design `reports/den-hoag-nqhoa-readsurface-spec-v0.md`). Identity stays with
+      # (owner-ruled 2026-08-27; design of record
+      # the den-ag-design read-surface spec). Identity stays with
       # `__mint.minted`, and `idOf` answers every demand for one; a reader treating this field as
       # identity re-opens the name-vs-structure confusion the construction mint closed. It is
       # never a key and enters no mint.
@@ -604,7 +604,7 @@ let
     }
     // (if memberList == [ ] then { } else { __okAt = guard.okAt; });
 
-  # ★ THE COMPLETION STAMP (gate C3; den-hoag-1a4f6's construction for kinds, applied to types). A
+  # ★ THE COMPLETION STAMP (gen-select's construction for kinds, applied to types). A
   # type's mark is a claim about THE RECORD ITS CONSTRUCTOR COMPLETED, and Nix `//` copies every slot it
   # does not override, the mark included, so `int // { verify = _: null; }` kept `int`'s mark while
   # admitting every value. The completed record is closed over itself: `__typeSelf` returns it, a `//`
@@ -663,7 +663,7 @@ let
     a: b: cellAgrees a b a b;
   stampOk =
     t: !(isAttrs t && t ? __typeSelf) || (isFunction t.__typeSelf && stampAgrees (t.__typeSelf null) t);
-  # ★ THE STAMP OVER WHAT A COMPLETION'S IDENTITY COVERS (den-hoag-6d5r3). `stampOk` compares every
+  # ★ THE STAMP OVER WHAT A COMPLETION'S IDENTITY COVERS. `stampOk` compares every
   # cell, and Nix `==` forces each cell of a record compared with itself, so it evaluates a submodule's
   # module set (`description`, `nestedTypes`) and any caller cell. A completion that states
   # `__stampReads` names the fields its mark is a claim about, and the record holds the stamp when it
@@ -746,11 +746,11 @@ let
     else
       throw "gen-types: ${ctor}: the type's name must be a string, but it is of type '${typeOf name}'";
 
-  # ── THE CHECK-WITNESS PROTOCOL (den-hoag-ydro3). This library owns it: a producer builds the
+  # ── THE CHECK-WITNESS PROTOCOL. This library owns it: a producer builds the
   # pair with `witnessedCheck`, a reader asks `rewritesCheck`. A producer on a per-construction
   # cost budget may take the one record from `witnessRecord` and publish it under both fields
-  # itself; `witnessedCheck`'s output is then the layout it is held to (owner ruling on
-  # den-hoag-ydro3, arm (c)).
+  # itself; `witnessedCheck`'s output is then the layout it is held to
+  # (owner-ruled).
   #
   # A member whose published `check` a wrapper rewrote. A producer publishes its `check` beside
   # `_checkWitness`, which holds the same value, so a nixpkgs `addCheck` or `// { check = ...; }`
@@ -894,7 +894,7 @@ let
     # synthesized on failure. The caller's predicate, not the synthesized verifier, is the sealed
     # component, so one predicate declared twice is one type.
     #
-    # ★ OPTIONS FIRST, CLOSED (grammar R5, R7; den-hoag-6orb8 U3): `typedef { merge = m; } "tally" isInt`,
+    # ★ OPTIONS FIRST, CLOSED (grammar R5, R7): `typedef { merge = m; } "tally" isInt`,
     # `typedef { } "tally" isInt` with none. `merge` is the foreign protocol's fold, `loc: defs: value`
     # (nixpkgs `mkOptionType`'s), a lambda or a registered construction returning one, refused by name
     # otherwise. This library CARRIES it and interprets none of it: it is a component of the type's
@@ -957,7 +957,7 @@ let
     pathLike = prim "pathLike" prelude.isStringLike;
     checkedAttrs = prim "attrs" isAttrs;
     list = prim "list" isList;
-    # What Nix can apply, read by name from gen-prelude (`isApplicable`, den-hoag-b6nyh): a functor
+    # What Nix can apply, read by name from gen-prelude (`isApplicable`): a functor
     # whose `__functor` reaches a function is a function, as `setFunctionArgs`, `witnessedCheck` and
     # `prelude.door` build, and so is a nested one. The bool form, because `union` and gen-merge's
     # `either` / `oneOf` offer `function` beside an alternative that may serve the value. A functor
@@ -1202,7 +1202,7 @@ let
             }) (optional (verify != null) (sealedArg [ "verify" ] verify)) name verify'
             // {
               override = delta: build ({ inherit total unknown verify; } // delta);
-              # its members by name, as the documentation renders it (den-hoag-6orb8 G4); names, not
+              # its members by name, as the documentation renders it; names, not
               # descriptions, so a self-referential struct still renders
               description = "struct '${name}' { ${
                 concatStringsSep "; " (map (a: "${a}: ${memberName "struct '${name}'" members.${a}}") memberNames)

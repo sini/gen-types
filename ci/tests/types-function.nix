@@ -1,7 +1,7 @@
-# gen-types: `function` admits exactly what nixpkgs' `lib.isFunction` admits (den-hoag-b5qdr). A
+# gen-types: `function` admits exactly what nixpkgs' `lib.isFunction` admits. A
 # functor whose `__functor` reaches a function is a function: nixpkgs' `setFunctionArgs` wrapper,
 # gen-prelude's own `door` and gen-types' own `witnessedCheck` `.check` are all that shape, and so
-# are a nested functor and a `setFunctionArgs` over one (nixpkgs #574597, den-hoag-b6nyh). A functor
+# are a nested functor and a `setFunctionArgs` over one (nixpkgs #574597). A functor
 # whose `__functor` is not a function, or returns a non-function, is refused, as an attrset is. RED
 # under `builtins.isFunction`: every functor row refuses.
 {

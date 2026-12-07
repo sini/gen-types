@@ -1,5 +1,5 @@
 # gen-types: `path` admits exactly what nixpkgs' `types.path` admits, and `pathLike` exactly what
-# `types.pathWith { }` admits (den-hoag-fyx6m). Both are `lib.isStringLike`: a string, a path, or a
+# `types.pathWith { }` admits. Both are `lib.isStringLike`: a string, a path, or a
 # set `toString` coerces (a derivation, an `outPath` set, a `__toString` set); `path` adds that the
 # value is absolute, a derivation counting as absolute. The reference is this flake's root nixpkgs
 # node, not flake-parts' `lib`, whose older `pathWith` lacks the derivation clause. RED under

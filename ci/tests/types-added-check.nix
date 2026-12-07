@@ -1,4 +1,4 @@
-# gen-types: the check-witness protocol (den-hoag-ydro3, OQ-A arm (ii)), and a composite that
+# gen-types: the check-witness protocol, and a composite that
 # carries the `check` a wrapper stated over its member. gen-types owns the protocol, so the witness
 # here is built by its own `witnessedCheck`, never stated by hand.
 #
@@ -220,7 +220,7 @@ in
       structRefuses5 = v (t.struct "s" { a = rewritten; }) { a = 5; };
       structServes2 = v (t.struct "s" { a = rewritten; }) { a = 2; };
       unionRefuses5 = v (t.union [ rewritten ]) 5;
-      # `own` is a `//` copy, so it enters `listOf` sealed beside `rewritten` (den-hoag-6d5r3): one mark,
+      # `own` is a `//` copy, so it enters `listOf` sealed beside `rewritten`: one mark,
       # two sealed subjects, refused by name
       listOfEq = !(builtins.tryEval (t.typeEq (t.checkedListOf own) (t.checkedListOf rewritten))).success;
       listOfSelf = t.typeEq (t.checkedListOf own) (t.checkedListOf own);

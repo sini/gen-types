@@ -1,4 +1,4 @@
-# gen-types: a composite over a `//` copy (den-hoag-6d5r3). A composite's mark is minted over one tag
+# gen-types: a composite over a `//` copy. A composite's mark is minted over one tag
 # per member, so a member departing from the record its completion returned (`stampHolds`, over every
 # field: gen-types' checkers state no `__stampReads`) enters SEALED, and the composite carries no
 # identity a demand could take for the composite over the base. The stamp is read only of a minted member.

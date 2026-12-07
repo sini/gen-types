@@ -117,7 +117,7 @@ checkers
   typeEq = algebra.conservativeEq;
   inherit (algebra) conservativeEq;
 
-  # ── the identity DEMAND (den-hoag-6orb8 A1) ──
+  # ── the identity DEMAND ──
   # `idOf t` is the one way to DEMAND a type's identity: its minted digest where the record has an
   # exact one, and a refusal BY NAME, catchably, where it has none. A record's fields are total data
   # and a partial operation is a function, so no field refuses when forced and `deepSeq` of any type
@@ -125,7 +125,7 @@ checkers
   #
   # ★ A PURE PROJECTION over the two cached total fields `__mint` and `__sealed`: it never re-mints,
   # so a repeated demand costs no `hashIdentity` (an idOf re-minting per call measured 86–5,026
-  # thunks per demand, den-ag-design `reports/den-hoag-6orb8-id-perf-scout-v0.md`). Every producer
+  # thunks per demand in the den-ag-design identity perf scout). Every producer
   # of a minted type states `__sealed`, so it is read directly; a minted record without one is
   # refused by name, never read as `{ }`.
   #
@@ -235,6 +235,6 @@ checkers
   # `refined` is the one such producer. Exported so the bound and its refusal stay single-sourced.
   inherit identityGuard;
 
-  # ── the check-witness protocol (den-hoag-ydro3, OQ-A arm ii) ──
+  # ── the check-witness protocol ──
   inherit rewritesCheck witnessedCheck witnessRecord;
 }
