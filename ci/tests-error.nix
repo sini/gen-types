@@ -255,10 +255,10 @@ in
         t.function
         t.checkedAttrs
       ]).verify
-        { __functor = _: throw "b5qdr: the functor's own error"; };
+        { __functor = _: throw "the functor's own error"; };
     expectedError = {
       type = "ThrownError";
-      msg = "b5qdr: the functor's own error";
+      msg = "the functor's own error";
     };
   };
 
@@ -285,10 +285,10 @@ in
         t.path
         t.checkedAttrs
       ]).verify
-        { __toString = _: throw "fyx6m: the coercion's own error"; };
+        { __toString = _: throw "the coercion's own error"; };
     expectedError = {
       type = "ThrownError";
-      msg = "fyx6m: the coercion's own error";
+      msg = "the coercion's own error";
     };
   };
 

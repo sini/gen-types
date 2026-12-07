@@ -12,7 +12,7 @@
 let
   t = genTypes;
   np = inputs.nixpkgs.lib.types;
-  file = builtins.toFile "fyx6m" "";
+  file = builtins.toFile "types-path-file" "";
   battery = {
     absoluteString = "/etc/x";
     relativeString = "etc/x";
@@ -23,7 +23,7 @@ let
     contextString = file;
     contextRelativeString = builtins.substring 1 100 file;
     derivation = derivation {
-      name = "fyx6m";
+      name = "types-path-drv";
       builder = "/bin/sh";
       system = "x86_64-linux";
     };
