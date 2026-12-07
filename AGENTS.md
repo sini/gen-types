@@ -64,8 +64,8 @@ gen-algebra's, which authors the sum and the one comparison that reads them.
   it with the mark, and the reader refuses the copy by name; a record whose `check` no longer holds its
   witness is compared.
 - `__payload` — writer `mkIdentity` (`lib/checkers.nix`), reader `payloadOf` (`lib/default.nix`); read through it by gen-merge (`lib/default.nix`, `completeParametric`), which copies it through (`lib/types.nix`, `lib/interface.nix`, listed in `deriveClasses.identity`); stripped, never interpreted, by gen-schema (`lib/refined.nix`, `refined`); pinned by gen-merge (`ci/tests/nixpkgs-protocol.nix`) and gen (`ci/surface-paths.nix`):
-  the mint's own preimage `{ ctor; args; }`, retained READ-ONLY and NON-IDENTITY-BEARING (owner ruling on
-  `den-hoag-parametric-merge-unlock-6wb87`, 2026-08-27): identity stays with `__mint.minted`, and it is
+  the mint's own preimage `{ ctor; args; }`, retained READ-ONLY and NON-IDENTITY-BEARING (owner ruling,
+  2026-08-27): identity stays with `__mint.minted`, and it is
   never a key. Total and tagged like `__mint` (`minted` | `unmintable`, the sealed arm carrying `ctor`
   alone), so it joins `comparisonSubject`'s record on the COMPARED regime without detonating, its two
   arms under different key names. `payloadOf` certifies it by re-minting through the one authority
@@ -153,7 +153,7 @@ gen-algebra's, which authors the sum and the one comparison that reads them.
 | `typeWitness`               | `{ completion = "__typeSelf"; checks = { check = "_checkWitness"; }; }`: the witness declaration every completed type carries as `__witness`, which gen-algebra's `conservativeEq` reads. A value, not a type: published for a boundary that ties the stamp on a record it builds (gen-merge's doors)                                                                                                                                                                             |
 | `identityGuard`             | the step-indexed type-nesting guard a composite producer outside `lib/` builds `__okAt` with (gen-schema's `refined`), so the bound and its refusal stay single-sourced                                                                                                                                                                                                                                                                                                           |
 
-**Check-witness protocol** — `lib/checkers.nix`, exported from `lib/default.nix`. gen-types OWNS it (owner ruling on `den-hoag-ydro3`, OQ-A arm (ii)); a producer builds the pair with `witnessedCheck` (or publishes `witnessRecord`'s one record under both fields itself, held to `witnessedCheck`'s output by its own door: arm (c)), and a reader asks `rewritesCheck` and never spells the test. See README, *The check-witness protocol*.
+**Check-witness protocol** — `lib/checkers.nix`, exported from `lib/default.nix`. gen-types OWNS it (owner ruling, OQ-A arm (ii)); a producer builds the pair with `witnessedCheck` (or publishes `witnessRecord`'s one record under both fields itself, held to `witnessedCheck`'s output by its own door: arm (c)), and a reader asks `rewritesCheck` and never spells the test. See README, *The check-witness protocol*.
 
 | Export           | Signature                                                                                                                                                                                                                                      |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
