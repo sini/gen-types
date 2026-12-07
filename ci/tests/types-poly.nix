@@ -252,18 +252,18 @@ in
   # ── a member that is not a checker ──
   # Each combinator directly holding a member with no `verify` refuses catchably, on every value
   # and in every member order (the refusal's message is pinned in ../tests-error.nix).
-  flake.tests.types-poly.test-cyiuz-a-member-without-verify-is-refused-catchably = {
+  flake.tests.types-poly.test-a-member-without-verify-is-refused-catchably = {
     expr = builtins.mapAttrs (_: evaluates) (over strategy);
     expected = builtins.mapAttrs (_: _: false) (over strategy);
   };
   # control: the same combinators over a checker answer (null or an error string)
-  flake.tests.types-poly.test-cyiuz-control-checker-member-answers = {
+  flake.tests.types-poly.test-control-checker-member-answers = {
     expr = builtins.mapAttrs (_: evaluates) (over t.int);
     expected = builtins.mapAttrs (_: _: true) (over t.int);
   };
   # The member check runs at USE, not when the combinator is applied: a self-referential type
   # answers, where a formation-time check would diverge.
-  flake.tests.types-poly.test-cyiuz-recursive-type-answers-at-use =
+  flake.tests.types-poly.test-recursive-type-answers-at-use =
     let
       r = t.union [
         t.int

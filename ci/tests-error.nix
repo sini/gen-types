@@ -84,7 +84,7 @@ let
 in
 {
   # the refusal names the combinator and the member
-  flake.testsError.types-poly.test-cyiuz-refusal-names-combinator-and-member = {
+  flake.testsError.types-poly.test-refusal-names-combinator-and-member = {
     expr =
       (t.union [
         strategy
