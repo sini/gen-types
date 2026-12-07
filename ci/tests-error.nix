@@ -83,6 +83,24 @@ let
   structVerify = f: (t.struct "s" { a = t.int; }).override { verify = f; };
 in
 {
+  # An unknown root argument is refused by name before `forced` resolves anything, so the throwing
+  # `src` is never reached.
+  flake.testsError.root-entry.test-an-unknown-root-argument-is-refused-by-name-before-any-dependency = {
+    expr = builtins.deepSeq (import ../default.nix {
+      inherit prelude;
+      src = _: throw "tests-error rootPlanted: a dependency was resolved before the check";
+      bogus = 1;
+    }) true;
+    expectedError.msg =
+      "^"
+      + prelude.escapeRegex (
+        prelude.refusals.unknownOption "gen-types" (builtins.attrNames (
+          builtins.functionArgs (import ../default.nix)
+        )) "bogus"
+      )
+      + "$";
+  };
+
   # the refusal names the combinator and the member
   flake.testsError.types-poly.test-refusal-names-combinator-and-member = {
     expr =

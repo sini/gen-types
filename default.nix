@@ -7,7 +7,12 @@
 # THREE CHANNELS, ONE PRECEDENCE, AND NONE OF THEM IS A PROBE. A named formal per dependency wins;
 # the `inputs` bag is next, tested by attrset membership so a supplied-but-throwing value throws as
 # ITSELF rather than falling back; the default is resolved from `./flake.lock`, read as local
-# data. There is NO `...`: an argument this root does not declare is a loud error, not a silent drop.
+# data.
+# An argument this root does not declare is refused by name through the shared check
+# (`prelude.checkOptions`), catchably and before any other dependency is forced: loud, never a
+# silent drop. The accepted set is the root's own formals (`functionArgs entry`), so it cannot
+# drift from them. The check reaches top-level names only: the `inputs` bag is open, so a bag key
+# naming no dependency is not refused and that dependency keeps its default.
 #
 # THE PIN SOURCE IS THE ROOT `flake.lock`, NOT `ci/flake.lock` (ADR-0037 as amended 2026-09-15): a
 # library's dependency graph and its test/oracle graph are SEPARATE, and the second must not enter
@@ -74,59 +79,68 @@ let
       else
         throw "gen-types: a locked node of type `${toString (locked.type or null)}` with attributes ${toString (builtins.attrNames locked)} has no fixed-output form here; refusing rather than falling back to fetchTree";
   };
-in
-{
-  inputs ? { },
-  src ? segs: fetch.locked lock.nodes.${fetch.node segs}.locked,
-  # Arity dispatch, because a dependency's root is a function at a shim'd library and a bare value
-  # at a leaf, and neither `import p` nor `import p { }` is total over both.
-  dep ?
-    segs:
-    let
-      v = import (src segs);
-    in
-    if builtins.isFunction v then v { } else v,
-  # `wire` IS THE THIRD SEAM, AND IT IS THE ONLY WAY ANYTHING LEAVES THIS FILE. Nix publishes
-  # WHETHER a formal has a default and never WHAT it is, and a formal is an INPUT channel that
-  # cannot carry a value outward at all — so the only place a formal NAME and its resolved PATH are
-  # both in scope is this file's argument TO `wire`, and `fetch` leaves by that same argument
-  # rather than by a fourth formal. What `./lib` actually receives is a different question: `wire`
-  # RECEIVES `{ deps, fetch, lock }`, and passes on whatever it chooses to — here `deps` and nothing
-  # else, but only because the default below reads `{ deps, fetch, lock }: import ./lib deps,`. A cell
-  # injecting `dep = segs: segs` alongside `wire = args: args` reads this shim's own formal-to-path
-  # map AND its own resolver directly, with nothing fetched, no path restated and no fold
-  # transcribed. The record destructures with no `...`, so a drifted body shape is loud at the
-  # default; adding `wire` was a widening and breaks no caller for the same reason — there is no
-  # `...` here, and no caller passes a name this root does not declare.
-  wire ?
+  accepted = builtins.attrNames (builtins.functionArgs entry);
+  entry =
     {
-      deps,
-      fetch,
-      lock,
-    }:
-    import ./lib deps,
-  prelude ? inputs.gen-prelude or (dep [ "gen-prelude" ]),
-  # A dependency-free leaf, so its lib is a bare value and this takes no argument. Derived from
-  # THIS shim's lock so the whole construction mints through one encoding — two instances would be
-  # two content-address formulas for one node.
-  identity ? inputs.gen-identity or (dep [ "gen-identity" ]),
-  # A dependency-free leaf too (`flake.nix`: no inputs), so its lib is a bare value.
-  algebra ? inputs.gen-algebra or (dep [ "gen-algebra" ]),
-}:
-# THE BODY IS EAGER, AND THAT IS WHAT MAKES THE ENTRY CELL TOTAL RATHER THAN PARTIAL. `forced` forces
-# every wired dependency to WHNF before `./lib` sees it, so a default that cannot resolve is loud AT
-# THE BOUNDARY rather than wherever a consumer first reaches an attribute. Without it a force of this
-# root reaches only the dependencies the published surface happens to be derived from — and
-# `builtins.deepSeq` cannot make up the difference, because it does not enter a lambda. With the
-# eager body a WHNF force of the root reaches both, whatever the published surface's shape.
-#
-# THE FORCE STOPS AT WHNF DELIBERATELY: `builtins.seq` of an attrset does not force its members, so
-# this reaches each dependency's root VALUE and never a member of it. A library that deliberately
-# refuses to build some member is therefore not an exception to it.
-let
-  deps = { inherit prelude identity algebra; };
-  forced = builtins.deepSeq (builtins.mapAttrs (_: builtins.typeOf) deps) null;
+      inputs ? { },
+      src ? segs: fetch.locked lock.nodes.${fetch.node segs}.locked,
+      # Arity dispatch, because a dependency's root is a function at a shim'd library and a bare value
+      # at a leaf, and neither `import p` nor `import p { }` is total over both.
+      dep ?
+        segs:
+        let
+          v = import (src segs);
+        in
+        if builtins.isFunction v then v { } else v,
+      # `wire` IS THE THIRD SEAM, AND IT IS THE ONLY WAY ANYTHING LEAVES THIS FILE. Nix publishes
+      # WHETHER a formal has a default and never WHAT it is, and a formal is an INPUT channel that
+      # cannot carry a value outward at all — so the only place a formal NAME and its resolved PATH are
+      # both in scope is this file's argument TO `wire`, and `fetch` leaves by that same argument
+      # rather than by a fourth formal. What `./lib` actually receives is a different question: `wire`
+      # RECEIVES `{ deps, fetch, lock }`, and passes on whatever it chooses to — here `deps` and nothing
+      # else, but only because the default below reads `{ deps, fetch, lock }: import ./lib deps,`. A cell
+      # injecting `dep = segs: segs` alongside `wire = args: args` reads this shim's own formal-to-path
+      # map AND its own resolver directly, with nothing fetched, no path restated and no fold
+      # transcribed. The record destructures with no `...`, so a drifted body shape is loud at the
+      # default.
+      # Adding `wire` was a widening and broke no caller: the root's check accepts every formal
+      # the root declares, and no caller passes one it does not.
+      wire ?
+        {
+          deps,
+          fetch,
+          lock,
+        }:
+        import ./lib deps,
+      prelude ? inputs.gen-prelude or (dep [ "gen-prelude" ]),
+      # A dependency-free leaf, so its lib is a bare value and this takes no argument. Derived from
+      # THIS shim's lock so the whole construction mints through one encoding — two instances would be
+      # two content-address formulas for one node.
+      identity ? inputs.gen-identity or (dep [ "gen-identity" ]),
+      # A dependency-free leaf too (`flake.nix`: no inputs), so its lib is a bare value.
+      algebra ? inputs.gen-algebra or (dep [ "gen-algebra" ]),
+      ...
+    }@args:
+    # THE CHECK RUNS FIRST, with this root's own resolved `prelude`, so an unknown argument is refused
+    # before `forced` resolves or fetches any other dependency.
+    builtins.seq (prelude.checkOptions "gen-types" accepted args) (
+      # THE BODY IS EAGER, AND THAT IS WHAT MAKES THE ENTRY CELL TOTAL RATHER THAN PARTIAL. `forced` forces
+      # every wired dependency to WHNF before `./lib` sees it, so a default that cannot resolve is loud AT
+      # THE BOUNDARY rather than wherever a consumer first reaches an attribute. Without it a force of this
+      # root reaches only the dependencies the published surface happens to be derived from — and
+      # `builtins.deepSeq` cannot make up the difference, because it does not enter a lambda. With the
+      # eager body a WHNF force of the root reaches both, whatever the published surface's shape.
+      #
+      # THE FORCE STOPS AT WHNF DELIBERATELY: `builtins.seq` of an attrset does not force its members, so
+      # this reaches each dependency's root VALUE and never a member of it. A library that deliberately
+      # refuses to build some member is therefore not an exception to it.
+      let
+        deps = { inherit prelude identity algebra; };
+        forced = builtins.deepSeq (builtins.mapAttrs (_: builtins.typeOf) deps) null;
+      in
+      builtins.seq forced (wire {
+        inherit deps fetch lock;
+      })
+    );
 in
-builtins.seq forced (wire {
-  inherit deps fetch lock;
-})
+entry
