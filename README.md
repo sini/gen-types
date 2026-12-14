@@ -6,7 +6,8 @@ A pure, `nixpkgs.lib`-free **structural type checker** for Nix — the *checking
 of a pure-Nix module system.
 
 A type is a predicate boundary: `verify` a value and get back `null` (it inhabits the
-type) or an error string (it does not). Nothing else. gen-types owns no merging, no
+type) or a reason (it does not): an error string, or, from the shipped primitives, a lazy reason
+`{ message; __toString; }` whose text is built only where it is read. Nothing else. gen-types owns no merging, no
 priorities, no fixpoint — a downstream byte-mode **merge engine** (`gen-merge`) sits
 above it and calls these checkers to verify leaves. That split is deliberate: gen-types
 is a self-contained **leaf** library so it can be imported *below* a registry like
@@ -64,7 +65,7 @@ Every constructor returns a record:
 ```nix
 {
   name;    # full structural name, e.g. "listOf<int>", within 256 bytes (see below)
-  verify;  # value -> null | errString      (null = ok)
+  verify;  # value -> null | reason         (null = ok; reason = errString | { message; __toString; })
   check;   # v: v2: throws verify's error on failure, else returns v2
   __name;  # base name with polymorphic metadata stripped ("listOf")
   __nameWithin;  # budget -> the name within that many bytes; a combinator reads a member through it
@@ -517,7 +518,8 @@ function-valued option type, in their READMEs.
 
 The checker record *is* the contract. A merge engine consumes a checker as a leaf's
 option type: after merging definitions it calls `t.verify mergedValue` (`null` = ok,
-else a blame string) and `t.typeEq` to decide whether two option declarations carry the
+else a reason: a blame string, or a primitive's lazy `{ message; __toString; }`, so a reader takes
+`r.message or r` or interpolates it) and `t.typeEq` to decide whether two option declarations carry the
 same type. **`typeEq`, not `idOf`** — deciding is not demanding, and a sealed checker has
 an identity to refuse but a record to compare. Where two declarations differ, gen-merge reads
 both constructions through `payloadOf` to decide whether a reconciliation law applies
@@ -541,7 +543,7 @@ cell is silently absent and the run stays green.
 241 nix-unit cells on `tests` and 38 on `testsError` across primitives, polymorphic combinators,
 structs, refined, validators, strict, identity, the `check` contract, the check-witness protocol,
 refusal rendering, and the purity invariant — every
-checker with success (`null`) and failure (exact error string) cases, plus nested and
+checker with success (`null`) and failure (exact error text) cases, plus nested and
 recursive types. The purity test walks `lib/` and fails CI on any `nixpkgs.lib`/
 module-system token; it proves it has teeth against an injected violation.
 

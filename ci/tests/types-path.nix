@@ -71,7 +71,7 @@ in
     expected = null;
   };
   flake.tests.types-path.test-path-relative-string-fail = {
-    expr = t.path.verify "etc/x";
+    expr = "${t.path.verify "etc/x"}";
     expected = "expected type 'path' but value \"etc/x\" is of type 'string'";
   };
   flake.tests.types-path.test-pathLike-toString-relative-ok = {
@@ -79,7 +79,7 @@ in
     expected = null;
   };
   flake.tests.types-path.test-pathLike-derivation-without-outPath-fail = {
-    expr = t.pathLike.verify battery.derivationNoOutPath;
+    expr = "${t.pathLike.verify battery.derivationNoOutPath}";
     expected = "expected type 'pathLike' but value { type = …; } is of type 'set'";
   };
   # the differentials: no battery value on which gen and nixpkgs disagree

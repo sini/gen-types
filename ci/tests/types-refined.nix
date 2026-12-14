@@ -14,7 +14,7 @@ in
   };
   flake.tests.types-refined.test-base-checked-first = {
     # base type failure short-circuits before predicates run
-    expr = (t.refined t.int t.refinements.positive).verify "x";
+    expr = "${(t.refined t.int t.refinements.positive).verify "x"}";
     expected = "expected type 'int' but value \"x\" is of type 'string'";
   };
   flake.tests.types-refined.test-nonEmpty-fail = {

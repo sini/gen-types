@@ -4,7 +4,7 @@
 
 ## Scope
 
-Pure, `nixpkgs.lib`-free structural type CHECKER: every constructor returns a record whose `verify` maps a value to `null` (inhabits the type) or an error string (does not). No merging, no priorities, no fixpoint.
+Pure, `nixpkgs.lib`-free structural type CHECKER: every constructor returns a record whose `verify` maps a value to `null` (inhabits the type) or a reason (does not): an error string, or a primitive's lazy `{ message; __toString; }` whose text is built where it is read. No merging, no priorities, no fixpoint.
 
 ## Not this library's job
 
@@ -32,7 +32,7 @@ Entry: `inputs.gen-types.lib` (flake, `flake.nix:16`). Root `default.nix` is a *
 | Field           | Meaning                                                                                                                                                                                                                                                                                               |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `name`          | full structural name, e.g. `"listOf<int>"`                                                                                                                                                                                                                                                            |
-| `verify`        | `value -> null \| errString` (`null` = ok)                                                                                                                                                                                                                                                            |
+| `verify`        | `value -> null \| reason` (`null` = ok; a reason is an error string or a lazy `{ message; __toString; }`)                                                                                                                                                                                             |
 | `check`         | `v -> v2 -> v2`, throwing `verify v`'s error on failure                                                                                                                                                                                                                                               |
 | `__name`        | base name, polymorphic metadata stripped (`"listOf"`)                                                                                                                                                                                                                                                 |
 | `__mint`        | the identity REGIME as a tagged sum: `{ minted = "type:<sha256>"; }` or `{ unmintable = { ctor; reason; }; }`. Minted over the CONSTRUCTION — constructor plus inert argument value — and never over `name`. This is what `typeEq` reads                                                              |

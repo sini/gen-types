@@ -602,7 +602,8 @@ let
           };
       __sealed = pre.sealed;
     }
-    // (if memberList == [ ] then { } else { __okAt = guard.okAt; });
+    # a nullary construction is answered by the operator, before `memberList` is built
+    // (if members == [ ] || memberList == [ ] then { } else { __okAt = guard.okAt; });
 
   # ★ THE COMPLETION STAMP (gen-select's construction for kinds, applied to types). A
   # type's mark is a claim about THE RECORD ITS CONSTRUCTOR COMPLETED, and Nix `//` copies every slot it
@@ -844,8 +845,54 @@ let
   # The substrate's own nullary vocabulary. `prim` is a REGISTRY of one argument — the primitive's
   # name — and it is total precisely because this library owns the predicate that name is bound to,
   # which is what the public `typedef` below cannot say of a caller's.
-  prim = name: pred: mkChecker "prim" name name (v: if pred v then null else typeError name v);
-  prim' = name: verify: mkChecker "prim" name name verify;
+  # `mkChecker "prim" name name verify` written out (`mkChecker` → `mkComposite` → `mkCompositeSealed` →
+  # `completedType`, over no members): the same record, fields, mint arguments and override order. A primitive
+  # is first forced wherever a fold first demands it, at the bottom of whatever chain holds it, and each
+  # function between that demand and the record's weak head is a call frame there.
+  primRecord =
+    name: verify:
+    let
+      s =
+        (
+          {
+            inherit name verify;
+            __nameWithin = leafWithin name;
+            check =
+              v: v2:
+              let
+                e = verify v;
+              in
+              if e == null then v2 else throw e;
+            __name = baseName name;
+          }
+          // mkIdentity "prim" [ ] (_: name) [ ] name
+        )
+        // {
+          __typeSelf = _: s;
+          __witness = typeWitness;
+        };
+    in
+    s;
+  # `verify`'s refusal is a REASON, decided apart from its text: the decision is `null` or not, and the text
+  # (`message`, and `__toString` for a reader that interpolates it) is built only where it is read, as
+  # nixpkgs' `checkDefsForError` carries its `message` unforced. A caller's `verify` returns a string, so
+  # a reader takes both forms (`e.message or e`).
+  prim =
+    name: pred:
+    primRecord name (
+      v:
+      if pred v then
+        null
+      else
+        let
+          m = typeError name v;
+        in
+        {
+          message = m;
+          __toString = _: m;
+        }
+    );
+  prim' = name: verify: primRecord name verify;
 
   # A caller's predicate is a FUNCTION (a lambda or a functor) or a registered construction, which
   # is a functor too; anything else is refused by name, naming the door and the accepted forms.
