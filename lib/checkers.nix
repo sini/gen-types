@@ -884,14 +884,13 @@ let
       if pred v then
         null
       else
-        let
-          m = typeError name v;
-        in
         {
-          message = m;
-          __toString = _: m;
+          message = typeError name v;
+          __toString = reasonText;
         }
     );
+  # one closure for every reason, so a refusal decided and never read allocates its text's thunk alone
+  reasonText = r: r.message;
   prim' = name: verify: primRecord name verify;
 
   # A caller's predicate is a FUNCTION (a lambda or a functor) or a registered construction, which
